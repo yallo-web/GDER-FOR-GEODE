@@ -1,0 +1,37 @@
+{
+    "geode": "5.11.2",
+    "gd": {
+        "android": "2.2081"
+    },
+    "id": "gder.ultimate",
+    "name": "GDER MOD ULTIMATE",
+    "version": "v1.0.0",
+    "developer": "GDER Team",
+    "description": "All-in-one Android Geode mod for GD 2.2081 featuring full Platformer Mode Save & Checkpoints, Classic Save, Gameplay Tools, BetterInfo, BetterEdit, LAN Editor Collab, LAN Multiplayer, Profiles, and atomic local.save management.",
+    "links": {
+        "source": "https://github.com/gder-mod/gder-mod-ultimate"
+    },
+    "tags": [
+        "gameplay",
+        "editor",
+        "utility",
+        "enhancement",
+        "multiplayer"
+    ],
+    "settings": {
+        "ui-scale": {
+            "name": "Android UI Scale",
+            "type": "float",
+            "default": 1.0,
+            "min": 0.75,
+            "max": 1.35
+        },
+        "platformer-autosave-sec": {
+            "name": "Platformer Autosave Interval (sec)",
+            "type": "int",
+            "default": 30,
+            "min": 15,
+            "max": 120
+        }
+    }
+}
