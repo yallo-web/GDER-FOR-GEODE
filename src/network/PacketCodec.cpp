@@ -4,8 +4,11 @@
 #include <arpa/inet.h>
 #include <cstdio>
 #include <cstring>
-#include <ifaddrs.h>
 #include <netinet/in.h>
+
+#if defined(__ANDROID__) && __ANDROID_API__ >= 24
+#include <ifaddrs.h>
+#endif
 
 namespace gder::network {
 
@@ -155,6 +158,7 @@ bool PacketCodec::decodeRoomBeacon(const std::vector<uint8_t>& data, LanRoomInfo
 }
 
 std::string LanUtilities::detectLocalIpv4() {
+#if defined(__ANDROID__) && __ANDROID_API__ >= 24
     struct ifaddrs* ifa = nullptr;
     if (getifaddrs(&ifa) != 0 || !ifa) return "127.0.0.1";
 
@@ -175,12 +179,15 @@ std::string LanUtilities::detectLocalIpv4() {
     }
     freeifaddrs(ifa);
     return best;
+#else
+    return "127.0.0.1";
+#endif
 }
 
 std::string LanUtilities::generateRoomCode(uint16_t port, std::string_view ip) {
     uint32_t h = utils::crc32(ip) ^ (static_cast<uint32_t>(port) * 2654435761u);
     char code[16]{};
-    std::snprintf(code, sizeof(code), "GD-%04X", static_cast<unsigned int>(h & 0xFFFFu));
+    std::snprintf(code, "GD-%04X", static_cast<unsigned int>(h & 0xFFFFu));
     return std::string(code);
 }
 
