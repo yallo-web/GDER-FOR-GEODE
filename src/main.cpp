@@ -12,10 +12,6 @@ $on_mod(Loaded) {
         gder::core::GderEngine::instance().lastStartupNotice());
 }
 
-$on_mod(Unloaded) {
-    gder::core::GderEngine::instance().shutdown();
-}
-
 class $modify(GderMenuLayer, MenuLayer) {
     bool init() {
         if (!MenuLayer::init()) return false;
@@ -31,7 +27,6 @@ class $modify(GderMenuLayer, MenuLayer) {
             bottomMenu->updateLayout();
         }
 
-        // Also add labeled "GDER MOD" pill button on right-side menu for rapid Android touch access
         if (auto* rightMenu = this->getChildByID("right-side-menu")) {
             auto labelSpr = ButtonSprite::create("GDER MOD", "goldFont.fnt", "GJ_button_02.png", 0.6f);
             auto* gderBtn = CCMenuItemSpriteExtra::create(
