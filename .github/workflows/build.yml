@@ -1,0 +1,81 @@
+name: Build GDER-MOD Android Geode
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "**"
+    tags:
+      - "v*"
+
+jobs:
+  detect-and-test:
+    name: Detect Mod Root & Run C++23 Core Tests
+    runs-on: ubuntu-latest
+    outputs:
+      mod_dir: ${{ steps.detect.outputs.mod_dir }}
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Detect Mod Directory
+        id: detect
+        run: |
+          if [ -f "mod.json" ] && [ -f "CMakeLists.txt" ]; then
+            echo "mod_dir=." >> "$GITHUB_OUTPUT"
+          elif [ -f "GDER-MOD/mod.json" ] && [ -f "GDER-MOD/CMakeLists.txt" ]; then
+            echo "mod_dir=GDER-MOD" >> "$GITHUB_OUTPUT"
+          else
+            echo "Could not locate mod.json and CMakeLists.txt" >&2
+            exit 1
+          fi
+
+      - name: Compile & Run GDER Core C++23 Tests
+        working-directory: ${{ steps.detect.outputs.mod_dir }}
+        run: |
+          g++ -std=c++23 -Wall -Wextra -Werror -Iinclude \
+            src/utils/*.cpp src/save/*.cpp src/platformer/*.cpp \
+            src/classic/*.cpp src/core/*.cpp src/profiles/*.cpp \
+            src/gameplay/GameplayTools.cpp src/better_info/InfoCollector.cpp \
+            src/better_edit/HistoryStack.cpp src/editor/EditorProjectManager.cpp \
+            src/network/*.cpp src/editor_collab/CollabSession.cpp \
+            src/multiplayer/MultiplayerSession.cpp tests/test_gder_core.cpp \
+            -lpthread -o gder_tests
+          ./gder_tests
+
+  build-android:
+    name: Build ${{ matrix.platform }}
+    needs: [detect-and-test]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Android64
+          - platform: Android32
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Build Geode Mod (${{ matrix.platform }})
+        uses: geode-sdk/build-geode-mod@main
+        with:
+          target: ${{ matrix.platform }}
+          path: ${{ needs.detect-and-test.outputs.mod_dir }}
+          combine: true
+
+  package:
+    name: Package Combined Android .geode
+    needs: [build-android]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Combine Android64 + Android32 into GDER-MOD.geode
+        id: merge
+        uses: geode-sdk/build-geode-mod/combine@main
+
+      - name: Upload GDER-MOD .geode Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GDER-MOD-geode
+          path: ${{ steps.merge.outputs.build-output }}/*.geode
+          if-no-files-found: error
